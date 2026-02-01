@@ -23,7 +23,7 @@
         text-decoration: none;
     }
 
-    .equipment-header {
+    .inventory-header {
         display: flex;
         justify-content: space-between;
         align-items: flex-start;
@@ -32,7 +32,7 @@
         gap: 1rem;
     }
 
-    .equipment-info {
+    .inventory-info {
         background: var(--pico-card-background-color);
         border-radius: var(--pico-border-radius);
         padding: 1.5rem;
@@ -209,26 +209,12 @@
   </a>
 
   <div th:if="${inventory}">
-    <div class="equipment-header">
-      <hgroup>
-        <h1 th:text="${inventory.inventoryName}">Название оборудования</h1>
-        <p>Инвентарный номер: <strong th:text="${inventory.inventoryNumber}">INV-000</strong></p>
-      </hgroup>
-
-      <div>
-                <span th:class="'status-badge ' + (${inventory.equipmentStatus} == 'В эксплуатации' ? 'status-active' : 'status-inactive')"
-                      th:text="${inventory.equipmentStatus}">
-                    Статус
-                </span>
-      </div>
-    </div>
-
-    <div class="equipment-info">
+    <div class="inventory-info">
       <h2>Основная информация</h2>
       <div class="info-grid">
         <div class="info-group">
           <div class="info-label">Наименование</div>
-          <div class="info-value" th:text="${inventory.inventoryName}">Название</div>
+          <div class="info-value" th:text="${inventory.inventoryName}">Наименование</div>
 
           <div class="info-label">Количество</div>
           <div class="info-value" th:text="${inventory.quantity} + ' шт.'">0 шт.</div>
@@ -239,15 +225,14 @@
 
         <div class="info-group">
           <div class="info-label">Текущее помещение</div>
-          <div class="info-value" th:text="${inventory.displayRoom}">Аудитория</div>
+          <div class="info-value" th:text="${inventory.displayRoomNum}">Аудитория</div>
 
           <div class="info-label">Дата начала эксплуатации</div>
-          <div class="info-value" th:text="${inventory.startDate}">01.01.2024</div>
+          <div class="info-value" th:text="${inventory.startDate}">01-01-2024</div>
 
-          <div th:if="${inventory.writeOffDate}" class="info-group">
-            <div class="info-label">Дата списания</div>
-            <div class="info-value" th:text="${inventory.writeOffDate}">01.01.2024</div>
-          </div>
+          <div class="info-label">Дата списания</div>
+          <div class="info-value" th:text="${inventory.writeOffDate}">01-01-2024</div>
+
         </div>
       </div>
 
@@ -258,39 +243,38 @@
         </div>
       </div>
 
-      <!-- Формы для изменения помещения и статуса -->
-      <div class="action-buttons">
-        <form th:action="@{/mto/inventory/{id}/room(id=${inventory.id})}"
-              method="POST"
-              class="form-inline">
-          <label for="roomSelect" class="sr-only">Изменить помещение</label>
-          <select id="roomSelect" name="newRoomNumber">
-            <option value="" disabled selected>Изменить помещение</option>
-            <option th:each="room : ${availableRooms}"
-                    th:value="${room.roomNum}"
-                    th:text="${room.roomNum}">
-            </option>
-          </select>
-          <button type="submit" style="padding: 0.375rem 0.75rem;">Сохранить</button>
-        </form>
+      <div th:if="${isAbleToChange == true}">
+        <div class="action-buttons">
+          <form th:action="@{/mto/inventory/{id}/room(id=${inventory.id})}"
+                method="POST"
+                class="form-inline">
+            <label for="roomSelect" class="sr-only">Изменить помещение</label>
+            <select id="roomSelect" name="newRoomNumber" onchange="this.form.submit()">
+              <option value="" disabled selected>Изменить помещение</option>
+              <option th:each="room : ${availableRooms}"
+                      th:value="${room.roomNum}"
+                      th:text="${room.roomNum}">
+              </option>
+            </select>
+          </form>
 
-        <form th:action="@{/mto/inventory/{id}/status(id=${inventory.id})}"
-              method="POST"
-              class="form-inline">
-          <label for="statusSelect" class="sr-only">Изменить статус</label>
-          <select id="statusSelect" name="newEquipmentStatus">
-            <option value="" disabled selected>Изменить статус</option>
-            <option th:each="status : ${availableStatus}"
-                    th:value="${status}"
-                    th:text="${status}">
-            </option>
-          </select>
-          <button type="submit" style="padding: 0.375rem 0.75rem;">Сохранить</button>
-        </form>
+          <form th:action="@{/mto/inventory/{id}/status(id=${inventory.id})}"
+                method="POST"
+                class="form-inline">
+            <label for="statusSelect" class="sr-only">Изменить статус</label>
+            <select id="statusSelect" name="newInventoryStatus" onchange="this.form.submit()">
+              <option value="" disabled selected>Изменить статус</option>
+              <option th:each="status : ${availableStatus}"
+                      th:value="${status}"
+                      th:text="${status}">
+              </option>
+            </select>
+          </form>
+        </div>
       </div>
     </div>
 
-    <div class="equipment-info">
+    <div class="inventory-info">
       <h2>Фотографии</h2>
       <div th:if="${!#lists.isEmpty(inventory.photos)}" class="photos-grid">
         <div class="photo-item" th:each="photo : ${inventory.photos}">
@@ -306,41 +290,75 @@
 
     <div class="history-section">
       <h2>История изменений</h2>
+
+      <!-- Для отладки: покажем количество записей -->
+      <div th:if="${historyLogs != null}" style="margin-bottom: 1rem; color: var(--pico-muted-color);">
+        Найдено записей: <strong th:text="${#lists.size(historyLogs)}">0</strong>
+      </div>
+
       <div class="history-card">
-        <div th:if="${#lists.isEmpty(logs)}" class="empty-history">
+        <div th:if="${#lists.isEmpty(historyLogs)}" class="empty-history">
           <div class="empty-history-icon">📝</div>
           <p>Изменений ещё не было</p>
         </div>
 
-        <div th:each="log : ${logs}" class="history-item">
-          <div style="margin-bottom: 0.5rem;">
-                        <span th:if="${log.changeType == 'ROOM'}" class="history-change change-room">
-                            🏢 Помещение
-                        </span>
-            <span th:if="${log.changeType == 'STATUS'}" class="history-change change-status">
-                            ⚙ Статус
-                        </span>
-            <strong th:text="${log.changedBy}">Пользователь</strong>
-            <span class="text-muted" style="margin-left: 0.5rem;">
-                            <small th:text="${#temporals.format(log.changedAt, 'dd.MM.yyyy HH:mm')}">дата</small>
-                        </span>
-          </div>
-
-          <div style="margin-bottom: 0.25rem;" th:if="${log.oldValue}">
-            <span class="text-muted">Было:</span>
-            <span th:text="${log.oldValue}" style="margin-left: 0.5rem;">Старое значение</span>
-          </div>
-
-          <div style="margin-bottom: 0.25rem;">
-            <span class="text-muted">Стало:</span>
-            <span th:text="${log.newValue}" style="margin-left: 0.5rem;">Новое значение</span>
-          </div>
+        <div th:if="${!#lists.isEmpty(historyLogs)}">
+          <table style="width: 100%; border-collapse: collapse;">
+            <thead>
+            <tr style="background-color: var(--pico-card-sectioning-background-color);">
+              <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid var(--pico-border-color);">Дата изменения</th>
+              <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid var(--pico-border-color);">Номер аудитории</th>
+              <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid var(--pico-border-color);">Статус оборудования</th>
+              <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid var(--pico-border-color);">Примечания</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="log, iterStat : ${historyLogs}"
+                th:style="${iterStat.odd} ? 'background-color: var(--pico-card-sectioning-background-color);' : ''">
+              <td style="padding: 0.75rem; border-bottom: 1px solid var(--pico-border-color); vertical-align: top;">
+                <div th:text="${log.logDate} ?: 'Дата не указана'">Дата изменения</div>
+                <div style="font-size: 0.8rem; color: var(--pico-muted-color);">
+                  ID записи: <span th:text="${log.id}"></span>
+                </div>
+              </td>
+              <td style="padding: 0.75rem; border-bottom: 1px solid var(--pico-border-color); vertical-align: top;">
+                            <span th:if="${log.room}"
+                                  th:text="${log.room}"
+                                  style="font-weight: 500;">
+                                Аудитория
+                            </span>
+                <span th:unless="${log.room}" class="text-muted">
+                                Не указан
+                            </span>
+              </td>
+              <td style="padding: 0.75rem; border-bottom: 1px solid var(--pico-border-color); vertical-align: top;">
+                            <span th:if="${log.inventoryStatus}"
+                                  th:class="'status-badge ' + (${log.inventoryStatus} == 'В эксплуатации' ? 'status-active' : 'status-inactive')"
+                                  th:text="${log.inventoryStatus}">
+                                Статус
+                            </span>
+                <span th:unless="${log.inventoryStatus}" class="text-muted">
+                                Не указан
+                            </span>
+              </td>
+              <td style="padding: 0.75rem; border-bottom: 1px solid var(--pico-border-color); vertical-align: top;">
+                <div th:if="${log.notes}"
+                     style="max-width: 300px; word-wrap: break-word;">
+                  <span th:text="${log.notes}">Примечания</span>
+                </div>
+                <div th:unless="${log.notes}" class="text-muted">
+                  Без примечаний
+                </div>
+              </td>
+            </tr>
+            </tbody>
+          </table>
         </div>
       </div>
     </div>
   </div>
 
-  <div th:if="${!inventory}" class="error">
+  <div th:if="${inventory == null}" class="error">
     <p>Оборудование не найдено</p>
     <a href="/mto/inventory" class="back-link">← Вернуться к списку</a>
   </div>

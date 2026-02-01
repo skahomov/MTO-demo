@@ -17,11 +17,8 @@ public class HistoryLogsService {
     @Value("${nocodb.api-token}")
     private String TOKEN;
 
-    @Value("${nocodb.api-history-logs-p1}")
-    private String HISTORY_LOGS_API_URL_P1;
-
-    @Value("${nocodb.api-history-logs-p2}")
-    private String HISTORY_LOGS_API_URL_P2;
+    @Value("${nocodb.api-history-logs}")
+    private String HISTORY_LOGS_API_URL;
 
     @Value("${nocodb.api-create-history-logs}")
     private String CREATE_HISTORY_LOGS_API_URL;
@@ -31,9 +28,15 @@ public class HistoryLogsService {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
-    public JsonHistoryLogsDto getHistoryLogsByInventoryId(String inventoryId) {
+    private String historyLogsFilter;
+
+    public void setHistoryLogsFilter(String inventoryId) {
+        this.historyLogsFilter = "&where=(ID,eq," + inventoryId + ")";
+    }
+
+    public JsonHistoryLogsDto getHistoryLogsByInventoryId() {
         try {
-            String url = HISTORY_LOGS_API_URL_P1 + inventoryId + HISTORY_LOGS_API_URL_P2;
+            String url = HISTORY_LOGS_API_URL + historyLogsFilter;
             System.out.println("Делаем запрос к: " + url);
 
             HttpHeaders headers = new HttpHeaders();
@@ -65,19 +68,19 @@ public class HistoryLogsService {
         }
     }
 
-    public boolean createHistoryLogs(Long inventoryId, String roomNumber, String equipmentStatus) {
+    public boolean createHistoryLogs(Long inventoryId, String roomNumber, String inventoryStatus) {
         try {
             String updateUrl = CREATE_HISTORY_LOGS_API_URL;
 
             System.out.println("Создание лога для оборудования с ID: " + inventoryId);
-            System.out.println("Номер помещения: " + roomNumber);
-            System.out.println("Статус оборудования" + equipmentStatus);
+            System.out.println("Номер аудитории: " + roomNumber);
+            System.out.println("Статус оборудования" + inventoryStatus);
             System.out.println("URL запроса: " + updateUrl);
 
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("ID", inventoryId);
-            requestBody.put("Помещение", roomNumber);
-            requestBody.put("Статус оборудования", equipmentStatus);
+            requestBody.put("Аудитория", roomNumber);
+            requestBody.put("Статус оборудования", inventoryStatus);
             System.out.println("Тело запроса: " + objectMapper.writeValueAsString(requestBody));
             HttpHeaders headers = new HttpHeaders();
             headers.set("xc-token", TOKEN);

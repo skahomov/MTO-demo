@@ -1,6 +1,5 @@
 package com.example.MTO.config;
 
-import com.example.MTO.repositories.UserRepository;
 import com.example.MTO.service.AppUserDetailsService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.boot.autoconfigure.security.servlet.PathRequest;
@@ -18,11 +17,13 @@ import org.springframework.security.web.context.DelegatingSecurityContextReposit
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
+//import com.example.MTO.models.UserRoles;
+import com.example.MTO.repositories.UserRepository;
 
 @Slf4j
 @Configuration
 public class AppSecurityConfiguration {
-    
+
     private final UserRepository userRepository;
 
     public AppSecurityConfiguration(UserRepository userRepository) {
@@ -34,16 +35,16 @@ public class AppSecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
-                        .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                        .requestMatchers("/favicon.ico", "/error").permitAll()
-                        .requestMatchers("/", "/users/login", "/users/login-error").permitAll()
+                                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                                .requestMatchers("/favicon.ico", "/error").permitAll()
+                                .requestMatchers("/", "/users/login", "/users/login-error").permitAll()
 //                        .requestMatchers("/actuator/**").permitAll() // Для демо; в production настроить безопасность
-                        .requestMatchers("/users/profile").authenticated()
+                                .requestMatchers("/users/profile").authenticated()
 //                        .requestMatchers("/employees/add", "/employees/employee-delete/*")
 //                            .hasAnyRole(UserRoles.MODERATOR.name(), UserRoles.ADMIN.name())
 //                        .requestMatchers("/companies/add", "/companies/company-delete/*")
 //                            .hasRole(UserRoles.ADMIN.name())
-                        .anyRequest().authenticated()
+                                .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
                         .loginPage("/users/login")

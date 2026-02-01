@@ -6,10 +6,10 @@ public class RoomDto {
     @JsonProperty("Id")
     private Long id;
 
-    @JsonProperty("Номер помещения")
+    @JsonProperty("Номер аудитории")
     private String roomNum;
 
-    @JsonProperty("Выдача ключей к помещению")
+    @JsonProperty("Выдача ключей к аудитории")
     private String keyRoom;
 
     public Long getId() {

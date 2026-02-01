@@ -3,6 +3,7 @@ package com.example.MTO.service;
 import com.example.MTO.dto.InventoryDto;
 import com.example.MTO.dto.JsonInventoryDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import jakarta.persistence.criteria.CriteriaBuilder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.*;
@@ -18,8 +19,6 @@ import java.util.Map;
 public class InventoryService {
     @Value("${nocodb.api-token}")
     private String TOKEN;
-
-    private String filter;
 
     @Value("${nocodb.api-inventory}")
     private String INVENTORY_API_URL;
@@ -41,14 +40,21 @@ public class InventoryService {
 
     private final ObjectMapper objectMapper = new ObjectMapper();
 
+    private String inventoryFilter;
 
-    public void setFilter(String username){
-        filter = "&where=(МОЛ,eq," + username + ")";
+    public void setInventoryFilter(String username) {
+        inventoryFilter = "&where=(МОЛ,eq," + username + ")";
+    }
+
+    private String roomNumberFilter;
+
+    public void setRoomNumberFilter(String roomNumber) {
+        this.roomNumberFilter = "&where=(Номер аудитории,eq," + roomNumber + ")";
     }
 
     public JsonInventoryDto getAllInventory() {
         try {
-            String url = INVENTORY_API_URL + filter;
+            String url = INVENTORY_API_URL + inventoryFilter;
             System.out.println("Делаем запрос к: " + url);
 
             HttpHeaders headers = new HttpHeaders();
@@ -80,9 +86,9 @@ public class InventoryService {
         }
     }
 
-    public JsonInventoryDto getRoomInventory(String roomNum) {
+    public JsonInventoryDto getRoomInventory() {
         try {
-            String url = ROOM_INVENTORY_API_URL_P1 + roomNum + ROOM_INVENTORY_API_URL_P2;
+            String url = INVENTORY_API_URL + roomNumberFilter;
             System.out.println("Делаем запрос к: " + url);
 
             HttpHeaders headers = new HttpHeaders();
@@ -102,6 +108,7 @@ public class InventoryService {
                 JsonInventoryDto result = response.getBody();
                 System.out.println("Успешно получено записей: " +
                         (result.getList() != null ? result.getList().size() : 0));
+
                 return result;
             } else {
                 System.out.println("Ошибка от API: " + response.getStatusCode());
@@ -204,17 +211,15 @@ public class InventoryService {
 
     public boolean updateRoom(Long inventoryId, String newRoomNumber) {
         try {
-            // 1. Формируем URL для обновления конкретной записи
             String updateUrl = PATCH_INVENTORY_API_URL;
 
             System.out.println("Обновление помещения для записи ID: " + inventoryId);
-            System.out.println("Новый номер помещения: " + newRoomNumber);
+            System.out.println("Новый номер аудитории: " + newRoomNumber);
             System.out.println("URL запроса: " + updateUrl);
 
-            // 2. Тело запроса - только поле "№ помещения"
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("Id", inventoryId);
-            requestBody.put("№ помещения", newRoomNumber);
+            requestBody.put("Номер аудитории", newRoomNumber);
             System.out.println("Тело запроса: " + objectMapper.writeValueAsString(requestBody));
             HttpHeaders headers = new HttpHeaders();
             headers.set("xc-token", TOKEN);
@@ -222,7 +227,6 @@ public class InventoryService {
 
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
 
-            // 3. Отправляем PATCH запрос
             ResponseEntity<String> response = restTemplate.exchange(
                     updateUrl,
                     HttpMethod.PATCH,
@@ -243,23 +247,23 @@ public class InventoryService {
             System.out.println("Тело ошибки: " + e.getResponseBodyAsString());
             return false;
         } catch (Exception e) {
-            System.out.println("Общая ошибка при обновлении помещения: " + e.getMessage());
+            System.out.println("Общая ошибка при обновлении аудитории: " + e.getMessage());
             e.printStackTrace();
             return false;
         }
     }
 
-    public boolean updateStatus(Long inventoryId, String newEquipmentStatus) {
+    public boolean updateStatus(Long inventoryId, String newInventoryStatus) {
         try {
             String updateUrl = PATCH_INVENTORY_API_URL;
 
-            System.out.println("Обновление помещения для записи ID: " + inventoryId);
-            System.out.println("Новый номер помещения: " + newEquipmentStatus);
+            System.out.println("Обновление статуса для записи ID: " + inventoryId);
+            System.out.println("Новый статус: " + newInventoryStatus);
             System.out.println("URL запроса: " + updateUrl);
 
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("Id", inventoryId);
-            requestBody.put("Статус оборудования", newEquipmentStatus);
+            requestBody.put("Статус оборудования", newInventoryStatus);
             System.out.println("Тело запроса: " + objectMapper.writeValueAsString(requestBody));
             HttpHeaders headers = new HttpHeaders();
             headers.set("xc-token", TOKEN);
@@ -287,7 +291,7 @@ public class InventoryService {
             System.out.println("Тело ошибки: " + e.getResponseBodyAsString());
             return false;
         } catch (Exception e) {
-            System.out.println("Общая ошибка при обновлении помещения: " + e.getMessage());
+            System.out.println("Общая ошибка при обновлении статуса: " + e.getMessage());
             e.printStackTrace();
             return false;
         }
@@ -296,11 +300,11 @@ public class InventoryService {
     public List<String> getAllStatuses() {
         return List.of(
                 "В эксплуатации",
-                "Списано",
                 "В резерве",
                 "Под списание",
-                "В ремонте",
-                "Сломано"
+                "Списано",
+                "Сломано",
+                "В ремонте"
         );
     }
 
@@ -325,19 +329,19 @@ public class InventoryService {
         }
     }
 
-    public String getEquipmentStatusById(Long inventoryId) {
+    public String getInventoryStatusById(Long inventoryId) {
         try {
             JsonInventoryDto inventoryData = getAllInventory();
 
             if (inventoryData.getList() == null) {
-                System.out.println("Список инвентаря пуст");
+                System.out.println("Список оборудования пуст");
                 return null;
             }
 
             return inventoryData.getList().stream()
                     .filter(item -> inventoryId.equals(item.getId()))
                     .findFirst()
-                    .map(InventoryDto::getEquipmentStatus)
+                    .map(InventoryDto::getInventoryStatus)
                     .orElse(null);
 
         } catch (Exception e) {
@@ -350,7 +354,6 @@ public class InventoryService {
         try {
             String url = INVENTORY_DETAILS_API_URL + inventoryId;
             System.out.println("Делаем запрос к: " + url);
-
 
             HttpHeaders headers = new HttpHeaders();
             headers.set("xc-token", TOKEN);
@@ -371,9 +374,17 @@ public class InventoryService {
             }
 
         } catch (Exception e) {
-            System.out.println("Ошибка при получении детальной информации о заявке: " + e.getMessage());
+            System.out.println("Ошибка при получении детальной информации об оборудовании: " + e.getMessage());
         }
 
         return null;
+    }
+
+    public boolean isAbleToChange(String username, List<InventoryDto> items) {
+        return items.stream().anyMatch(item -> username.equals(item.getMolNum()));
+    }
+
+    public boolean isDetailsAbleToChange(String username, InventoryDto inventory) {
+        return username.equals(inventory.getMolNum());
     }
 }

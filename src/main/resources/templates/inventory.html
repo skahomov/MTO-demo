@@ -138,7 +138,7 @@
         <div class="inventory-header">
             <hgroup>
                 <h1>📦 Реестр МТО</h1>
-                <p>Опись материально-технического обеспечения в аудиториях</p>
+                <p>Опись материально-технического оборудования в аудиториях</p>
             </hgroup>
 
             <div class="room-filter">
@@ -170,7 +170,7 @@
         </div>
         <div class="stat-card">
             <div class="stat-value" th:text="${roomsCount}">0</div>
-            <div class="stat-label">Помещений</div>
+            <div class="stat-label">Аудиторий</div>
         </div>
     </div>
 
@@ -178,13 +178,16 @@
         <table>
             <thead>
             <tr>
-                <th class="col-id">ID</th>
+                <th class="col-inventoryNum">Инв-ый номер</th>
                 <th class="col-name">Наименование</th>
-                <th class="col-quantity">Кол-во</th>
-                <th class="col-inventory">Инв. №</th>
-                <th class="col-room">Помещение</th>
-                <th class="col-status">Статус</th>
-                <th class="col-date">Дата начала</th>
+                <th class="col-quantity">Кол-во (шт.)</th>
+                <div th:if="${isAbleToChange == false}">
+                    <th class="col-mol">МОЛ</th>
+                </div>
+                <th class="col-room">Номер аудитории</th>
+                <th class="col-status">Статус оборудования</th>
+                <th class="col-date">Дата начала эксплуатации</th>
+                <th class="col-date">Дата списания</th>
                 <th class="col-photo">Фото</th>
                 <th class="col-details">Детали</th>
             </tr>
@@ -200,50 +203,53 @@
             </tr>
 
             <tr th:each="item : ${inventoryList}">
-                <td class="col-id">
-                    <a th:href="@{/mto/inventory/details/{id}(id=${item.id})}"
-                       class="details-link"
-                       th:text="${item.id}">0</a>
-                </td>
+                <td class="col-inventoryNum" th:text="${item.inventoryNumber}">INV-000</td>
                 <td class="col-name">
-                    <strong th:text="${item.inventoryName}">Название</strong>
+                    <strong th:text="${item.inventoryName}">Наименование</strong>
                     <div th:if="${item.notes}" class="text-muted">
                         <small th:text="${item.notes}">Примечания</small>
                     </div>
                 </td>
                 <td class="col-quantity" th:text="${item.quantity}">0</td>
-                <td class="col-inventory" th:text="${item.inventoryNumber}">INV-000</td>
-                <td class="col-room">
-                    <form th:action="@{/mto/inventory/{id}/room(id=${item.id})}"
-                          method="POST"
-                          class="form-inline">
-                        <select name="newRoomNumber"
-                                onchange="this.form.submit()">
-                            <option th:each="room : ${availableRooms}"
-                                    th:value="${room.roomNum}"
-                                    th:text="${room.roomNum}"
-                                    th:selected="${room.roomNum == item.displayRoom}">
-                            </option>
-                        </select>
-                    </form>
-                </td>
 
-                <td class="col-status">
-                    <form th:action="@{/mto/inventory/{id}/status(id=${item.id})}"
-                          method="POST"
-                          class="form-inline">
-                        <select name="newEquipmentStatus"
-                                onchange="this.form.submit()">
-                            <option th:each="status : ${availableStatus}"
-                                    th:value="${status}"
-                                    th:text="${status}"
-                                    th:selected="${status == item.equipmentStatus}">
-                            </option>
-                        </select>
-                    </form>
-                </td>
+                <div th:if="${isAbleToChange == true}">
+                    <td class="col-room">
+                        <form th:action="@{/mto/inventory/{id}/room(id=${item.id})}"
+                              method="POST"
+                              class="form-inline">
+                            <select name="newRoomNumber"
+                                    onchange="this.form.submit()">
+                                <option th:each="room : ${availableRooms}"
+                                        th:value="${room.roomNum}"
+                                        th:text="${room.roomNum}"
+                                        th:selected="${room.roomNum == item.displayRoomNum}">
+                                </option>
+                            </select>
+                        </form>
+                    </td>
+                    <td class="col-status">
+                        <form th:action="@{/mto/inventory/{id}/status(id=${item.id})}"
+                              method="POST"
+                              class="form-inline">
+                            <select name="newInventoryStatus"
+                                    onchange="this.form.submit()">
+                                <option th:each="status : ${availableStatus}"
+                                        th:value="${status}"
+                                        th:text="${status}"
+                                        th:selected="${status == item.inventoryStatus}">
+                                </option>
+                            </select>
+                        </form>
+                    </td>
+                </div>
+                <div th:if="${isAbleToChange == false}">
+                    <td class="col-mol" th:text="${item.molNum}">0</td>
+                    <td class="col-room" th:text="${item.displayRoomNum}">0</td>
+                    <td class="col-status" th:text="${item.inventoryStatus}">0</td>
+                </div>
 
-                <td class="col-date" th:text="${item.startDate}">2024-01-01</td>
+                <td class="col-date" th:text="${item.startDate}">01-01-2026</td>
+                <td class="col-date" th:text="${item.writeOffDate}">01-01-2026</td>
 
                 <td class="col-photo">
                     <div style="display: flex; gap: 0.25rem; flex-wrap: wrap;">

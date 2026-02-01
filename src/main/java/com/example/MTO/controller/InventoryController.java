@@ -29,22 +29,22 @@ public class InventoryController {
     }
 
     @GetMapping
-
-    public String getAllInventory(Principal principal,Model model) {
-        inventoryService.setFilter(principal.getName());
+    public String getAllInventory(Principal principal, Model model) {
+        inventoryService.setInventoryFilter(principal.getName());
         System.out.println("=======!!!! " + principal.getName());
-        
+
         JsonInventoryDto inventoryData = inventoryService.getAllInventory();
 
         List<InventoryDto> items = inventoryData.getList();
         List<RoomDto> rooms = roomService.getAllRooms().getList();
+        boolean isAbleToChange = inventoryService.isAbleToChange(principal.getName(), items);
 
         long totalItems = items != null ? items.size() : 0;
         long activeItems = items != null ? items.stream()
-                .filter(item -> "В эксплуатации".equals(item.getEquipmentStatus()))
+                .filter(item -> "В эксплуатации".equals(item.getInventoryStatus()))
                 .count() : 0;
         long roomsCount = items != null ? items.stream()
-                .map(InventoryDto::getDisplayRoom)
+                .map(InventoryDto::getDisplayRoomNum)
                 .distinct()
                 .count() : 0;
 
@@ -56,6 +56,38 @@ public class InventoryController {
                 LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
         model.addAttribute("availableRooms", rooms);
         model.addAttribute("availableStatus", inventoryService.getAllStatuses());
+        model.addAttribute("isAbleToChange", isAbleToChange);
+
+        return "inventory";
+    }
+
+    @GetMapping("/room/{roomNumber}")
+    public String getRoomInventory(@PathVariable String roomNumber, Principal principal, Model model) {
+        inventoryService.setRoomNumberFilter(roomNumber);
+        JsonInventoryDto inventoryData = inventoryService.getRoomInventory();
+
+        List<InventoryDto> items = inventoryData.getList();
+        List<RoomDto> rooms = roomService.getAllRooms().getList();
+        boolean isAbleToChange = inventoryService.isAbleToChange(principal.getName(), items);
+
+        long totalItems = items != null ? items.size() : 0;
+        long activeItems = items != null ? items.stream()
+                .filter(item -> "В эксплуатации".equals(item.getInventoryStatus()))
+                .count() : 0;
+        long roomsCount = items != null ? items.stream()
+                .map(InventoryDto::getDisplayRoomNum)
+                .distinct()
+                .count() : 0;
+
+        model.addAttribute("inventoryList", items);
+        model.addAttribute("totalItems", totalItems);
+        model.addAttribute("activeItems", activeItems);
+        model.addAttribute("roomsCount", roomsCount);
+        model.addAttribute("currentDate",
+                LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
+        model.addAttribute("availableRooms", rooms);
+        model.addAttribute("availableStatus", inventoryService.getAllStatuses());
+        model.addAttribute("isAbleToChange", isAbleToChange);
 
         return "inventory";
     }
@@ -69,7 +101,7 @@ public class InventoryController {
         try {
             if (newRoomNumber.toLowerCase().equals("null") || newRoomNumber == null || newRoomNumber.trim().isEmpty()) {
                 redirectAttributes.addFlashAttribute("errorMessage",
-                        "Номер помещения не может быть пустым");
+                        "Номер аудитории не может быть пустым");
                 return "redirect:/mto/inventory";
             }
 
@@ -80,7 +112,7 @@ public class InventoryController {
             historyLogsService.createHistoryLogs(
                     inventoryId,
                     newRoomNumber.trim(),
-                    inventoryService.getEquipmentStatusById(inventoryId)
+                    inventoryService.getInventoryStatusById(inventoryId)
             );
 
             if (updateSuccess) {
@@ -102,11 +134,11 @@ public class InventoryController {
     @PostMapping("/{inventoryId}/status")
     public String updateInventoryStatus(
             @PathVariable Long inventoryId,
-            @RequestParam String newEquipmentStatus,
+            @RequestParam String newInventoryStatus,
             RedirectAttributes redirectAttributes) {
 
         try {
-            if (newEquipmentStatus.toLowerCase().equals("null") || newEquipmentStatus == null || newEquipmentStatus.trim().isEmpty()) {
+            if (newInventoryStatus.toLowerCase().equals("null") || newInventoryStatus == null || newInventoryStatus.trim().isEmpty()) {
                 redirectAttributes.addFlashAttribute("errorMessage",
                         "Статус оборудования не может быть пустым");
                 return "redirect:/mto/inventory";
@@ -114,17 +146,17 @@ public class InventoryController {
 
             boolean updateSuccess = inventoryService.updateStatus(
                     inventoryId,
-                    newEquipmentStatus.trim()
+                    newInventoryStatus.trim()
             );
             historyLogsService.createHistoryLogs(
                     inventoryId,
                     inventoryService.getRoomNumberById(inventoryId),
-                    newEquipmentStatus.trim()
+                    newInventoryStatus.trim()
             );
 
             if (updateSuccess) {
                 redirectAttributes.addFlashAttribute("successMessage",
-                        "Помещение успешно обновлено на: " + newEquipmentStatus);
+                        "Помещение успешно обновлено на: " + newInventoryStatus);
             } else {
                 redirectAttributes.addFlashAttribute("errorMessage",
                         "Ошибка при обновлении помещения. Проверьте соединение с сервером.");
@@ -145,17 +177,23 @@ public class InventoryController {
     }
 
     @GetMapping("/details/{inventoryId}")
-    public String getInventoryDetails(@PathVariable("inventoryId") String inventoryId, Model model) {
+    public String getInventoryDetails(@PathVariable("inventoryId") String inventoryId, Principal principal, Model model) {
         try {
             InventoryDto inventory = inventoryService.getInventoryDetails(inventoryId);
-            JsonHistoryLogsDto historyLogs = historyLogsService.getHistoryLogsByInventoryId(inventoryId);
+            historyLogsService.setHistoryLogsFilter(inventoryId);
+            JsonHistoryLogsDto historyLogs = historyLogsService.getHistoryLogsByInventoryId();
             List<HistoryLogsDto> logs = historyLogs.getList();
+            List<RoomDto> rooms = roomService.getAllRooms().getList();
+            boolean isAbleToChange = inventoryService.isDetailsAbleToChange(principal.getName(), inventory);
 
             if (inventory != null) {
                 model.addAttribute("inventory", inventory);
-                model.addAttribute("logs", logs);
+                model.addAttribute("historyLogs", logs);
                 model.addAttribute("currentDate",
                         LocalDateTime.now().format(DateTimeFormatter.ofPattern("dd.MM.yyyy HH:mm")));
+                model.addAttribute("availableRooms", rooms);
+                model.addAttribute("availableStatus", inventoryService.getAllStatuses());
+                model.addAttribute("isAbleToChange", isAbleToChange);
 
                 return "inventory-details";
             } else {

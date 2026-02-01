@@ -6,8 +6,8 @@ public class MolDto {
     @JsonProperty("Id")
     private Long id;
 
-    @JsonProperty("№ МОЛ")
-    private Long molNum;
+    @JsonProperty("Номер МОЛ")
+    private String molNum;
 
     @JsonProperty("ФИО")
     private String fullName;
@@ -26,11 +26,11 @@ public class MolDto {
         this.id = id;
     }
 
-    public Long getMolNum() {
+    public String getMolNum() {
         return molNum;
     }
 
-    public void setMolNum(Long molNum) {
+    public void setMolNum(String molNum) {
         this.molNum = molNum;
     }
 
