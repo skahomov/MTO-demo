@@ -21,8 +21,8 @@ public class HistoryLogsDto {
     private String inventoryStatus;
 
     @JsonProperty("Фото")
-    private List<PhotoDto> photos;
-
+    private List<ImageDto> images;
+    
     @JsonProperty("Примечания")
     private String notes;
 
@@ -58,12 +58,12 @@ public class HistoryLogsDto {
         this.room = room;
     }
 
-    public List<PhotoDto> getPhotos() {
-        return photos;
+    public List<ImageDto> getImages() {
+        return images;
     }
 
-    public void setPhotos(List<PhotoDto> photos) {
-        this.photos = photos;
+    public void setImages(List<ImageDto> images) {
+        this.images = images;
     }
 
     public String getInventoryStatus() {

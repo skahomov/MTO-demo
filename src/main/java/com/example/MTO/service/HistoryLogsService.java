@@ -4,6 +4,8 @@ import com.example.MTO.dto.JsonHistoryLogsDto;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.annotation.Scope;
+import org.springframework.context.annotation.ScopedProxyMode;
 import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.HttpClientErrorException;
@@ -13,6 +15,7 @@ import java.util.HashMap;
 import java.util.Map;
 
 @Service
+@Scope(value = "session", proxyMode = ScopedProxyMode.TARGET_CLASS)
 public class HistoryLogsService {
     @Value("${nocodb.api-token}")
     private String TOKEN;
@@ -35,6 +38,7 @@ public class HistoryLogsService {
     }
 
     public JsonHistoryLogsDto getHistoryLogsByInventoryId() {
+
         try {
             String url = HISTORY_LOGS_API_URL + historyLogsFilter;
             System.out.println("Делаем запрос к: " + url);
@@ -68,19 +72,26 @@ public class HistoryLogsService {
         }
     }
 
-    public boolean createHistoryLogs(Long inventoryId, String roomNumber, String inventoryStatus) {
+    public boolean createHistoryLogs(
+            Long inventoryId,
+            String roomNumber,
+            String inventoryStatus,
+            String notes) {
+
         try {
             String updateUrl = CREATE_HISTORY_LOGS_API_URL;
 
-            System.out.println("Создание лога для оборудования с ID: " + inventoryId);
-            System.out.println("Номер аудитории: " + roomNumber);
-            System.out.println("Статус оборудования" + inventoryStatus);
-            System.out.println("URL запроса: " + updateUrl);
+            System.out.println("Создание лога для оборудования с ID: " + inventoryId +
+                    "\nНомер аудитории: " + roomNumber +
+                    "\nСтатус оборудования: " + inventoryStatus +
+                    "\nПримечания: " + notes +
+                    "\nURL запроса: " + updateUrl);
 
             Map<String, Object> requestBody = new HashMap<>();
             requestBody.put("ID", inventoryId);
             requestBody.put("Аудитория", roomNumber);
             requestBody.put("Статус оборудования", inventoryStatus);
+            requestBody.put("Примечания", notes);
             System.out.println("Тело запроса: " + objectMapper.writeValueAsString(requestBody));
             HttpHeaders headers = new HttpHeaders();
             headers.set("xc-token", TOKEN);
@@ -115,7 +126,6 @@ public class HistoryLogsService {
     }
 
     private JsonHistoryLogsDto createEmptyResponse() {
-        JsonHistoryLogsDto empty = new JsonHistoryLogsDto();
-        return empty;
+        return new JsonHistoryLogsDto();
     }
 }

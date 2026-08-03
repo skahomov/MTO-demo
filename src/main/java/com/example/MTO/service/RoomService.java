@@ -1,11 +1,14 @@
 package com.example.MTO.service;
 
+import com.example.MTO.dto.InventoryDto;
+import com.example.MTO.dto.JsonInventoryDto;
 import com.example.MTO.dto.JsonRoomDto;
-import com.example.MTO.dto.RoomDto;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.*;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 public class RoomService {
@@ -16,29 +19,20 @@ public class RoomService {
     private String ROOMS_API_URL;
 
     private final RestTemplate restTemplate;
+    private final InventoryService inventoryService;
 
-    public RoomService(RestTemplate restTemplate) {
+    public RoomService(RestTemplate restTemplate, InventoryService inventoryService) {
         this.restTemplate = restTemplate;
+        this.inventoryService = inventoryService;
     }
 
-    public JsonRoomDto getAllRooms() {
+    public List<String> getMolRooms(JsonInventoryDto inventoryData, String displayName) {
         try {
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("xc-token", TOKEN);
-            headers.setContentType(MediaType.APPLICATION_JSON);
-            HttpEntity<String> entity = new HttpEntity<>(headers);
-
-            ResponseEntity<JsonRoomDto> response = restTemplate.exchange(
-                    ROOMS_API_URL,
-                    HttpMethod.GET,
-                    entity,
-                    JsonRoomDto.class
-            );
-
-            if (response.getStatusCode().is2xxSuccessful() && response.getBody() != null) {
-                return response.getBody();
-            }
-
+            return inventoryData.getList().stream()
+                    .filter(item -> displayName.equals(item.getMolNum()))
+                    .map(InventoryDto::getDisplayRoomNum)
+                    .distinct()
+                    .collect(Collectors.toList());
         } catch (Exception e) {
             System.out.println("Ошибка при получении помещений: " + e.getMessage());
         }
@@ -46,33 +40,22 @@ public class RoomService {
         return createEmptyRoomResponse();
     }
 
-    public RoomDto getRoomById(Long roomId) {
+    public List<String> getOthersRooms(JsonInventoryDto inventoryData, String displayName) {
         try {
-            String url = ROOMS_API_URL + "/" + roomId;
-
-            HttpHeaders headers = new HttpHeaders();
-            headers.set("xc-token", TOKEN);
-
-            ResponseEntity<RoomDto> response = restTemplate.exchange(
-                    url,
-                    HttpMethod.GET,
-                    new HttpEntity<>(headers),
-                    RoomDto.class
-            );
-
-            if (response.getStatusCode().is2xxSuccessful()) {
-                return response.getBody();
-            }
-
+            return inventoryData.getList().stream()
+                    .filter(item -> !displayName.equals(item.getMolNum()))
+                    .map(InventoryDto::getDisplayRoomNum)
+                    .distinct()
+                    .collect(Collectors.toList());
         } catch (Exception e) {
-            System.out.println("Ошибка при получении помещения: " + e.getMessage());
+            System.out.println("Ошибка при получении помещений: " + e.getMessage());
         }
 
-        return null;
+        return createEmptyRoomResponse();
     }
 
-    private JsonRoomDto createEmptyRoomResponse() {
+    private List<String> createEmptyRoomResponse() {
         JsonRoomDto empty = new JsonRoomDto();
-        return empty;
+        return (List<String>) empty;
     }
 }

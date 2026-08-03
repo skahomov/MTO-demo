@@ -17,7 +17,6 @@ import org.springframework.security.web.context.DelegatingSecurityContextReposit
 import org.springframework.security.web.context.HttpSessionSecurityContextRepository;
 import org.springframework.security.web.context.RequestAttributeSecurityContextRepository;
 import org.springframework.security.web.context.SecurityContextRepository;
-//import com.example.MTO.models.UserRoles;
 import com.example.MTO.repositories.UserRepository;
 
 @Slf4j
@@ -35,34 +34,31 @@ public class AppSecurityConfiguration {
     public SecurityFilterChain securityFilterChain(HttpSecurity http, SecurityContextRepository securityContextRepository) throws Exception {
         http
                 .authorizeHttpRequests(authorize -> authorize
-                                .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
-                                .requestMatchers("/favicon.ico", "/error").permitAll()
-                                .requestMatchers("/", "/users/login", "/users/login-error").permitAll()
-//                        .requestMatchers("/actuator/**").permitAll() // Для демо; в production настроить безопасность
-                                .requestMatchers("/users/profile").authenticated()
-//                        .requestMatchers("/employees/add", "/employees/employee-delete/*")
-//                            .hasAnyRole(UserRoles.MODERATOR.name(), UserRoles.ADMIN.name())
-//                        .requestMatchers("/companies/add", "/companies/company-delete/*")
-//                            .hasRole(UserRoles.ADMIN.name())
-                                .anyRequest().authenticated()
+                        .requestMatchers(PathRequest.toStaticResources().atCommonLocations()).permitAll()
+                        .requestMatchers("/favicon.ico", "/error").permitAll()
+                        .requestMatchers("/", "/mto/login", "/mto/login-error").permitAll()
+                        .requestMatchers("/app.css", "/css/**", "/js/**", "/images/**").permitAll()
+                        .requestMatchers("/mto/profile").authenticated()
+                        .anyRequest().authenticated()
                 )
                 .formLogin(form -> form
-                        .loginPage("/users/login")
-                        .usernameParameter(UsernamePasswordAuthenticationFilter.SPRING_SECURITY_FORM_USERNAME_KEY)
+                        .loginPage("/mto/login")
+                        .usernameParameter("email")
                         .passwordParameter(UsernamePasswordAuthenticationFilter.SPRING_SECURITY_FORM_PASSWORD_KEY)
+                        .loginProcessingUrl("/mto/login")
                         .defaultSuccessUrl("/mto/inventory", true)
-                        .failureForwardUrl("/users/login-error")
+                        .failureForwardUrl("/mto/login-error")
                         .permitAll()
                 )
                 .rememberMe(remember -> remember
                         .key("uniqueAndSecret") // В production использовать секрет из конфигурации
                         .tokenValiditySeconds(86400 * 7) // 7 дней
-                        .userDetailsService(userDetailsService())
+                        .userDetailsService(new AppUserDetailsService(userRepository))
                         .rememberMeParameter("remember-me")
                 )
                 .logout(logout -> logout
-                        .logoutUrl("/users/logout")
-                        .logoutSuccessUrl("/")
+                        .logoutUrl("/mto/logout")
+                        .logoutSuccessUrl("/mto/login")
                         .invalidateHttpSession(true)
                         .deleteCookies("JSESSIONID", "remember-me")
                         .permitAll()
@@ -89,11 +85,6 @@ public class AppSecurityConfiguration {
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder(10);
-    }
-
-    @Bean
-    public UserDetailsService userDetailsService() {
-        return new AppUserDetailsService(userRepository);
     }
 
     @Bean

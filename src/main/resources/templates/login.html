@@ -1,46 +1,60 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
-<!--<head th:replace="fragments/head"/>-->
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Вход в систему</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
 <body>
-<main class="container">
-    <article style="max-width: 600px; margin: 0 auto;">
-        <hgroup>
-            <h1>Вход</h1>
-            <p>Введите свои данные для доступа к системе</p>
-        </hgroup>
-        <form th:action="@{/users/login}" th:method="post">
-            <label for="username">
-                Логин
-                <input id="username"
-                       name="username"
-                       th:value="${username}"
-                       type="text"
-                       placeholder="Введите логин"
-                       required/>
-            </label>
+<div class="login-wrapper">
+    <article class="login-card">
+        <header class="login-header">
+            <h1>Вход в систему</h1>
+            <p>Введите учетные данные для доступа к реестру МТО</p>
+        </header>
 
-            <label for="password">
-                Пароль
+        <div th:if="${badCredentials}" class="error-message">
+            Неверный логин или пароль. Попробуйте снова.
+        </div>
+
+        <form th:action="@{/mto/login}" method="post">
+            <div class="form-group">
+                <label for="email">Логин (Email)</label>
+                <input id="email"
+                       name="email"
+                       th:value="${email}"
+                       type="text"
+                       class="form-control"
+                       placeholder="user@example.com"
+                       required
+                       autofocus>
+            </div>
+
+            <div class="form-group">
+                <label for="password">Пароль</label>
                 <input id="password"
                        name="password"
                        type="password"
+                       class="form-control"
                        placeholder="Введите пароль"
-                       required/>
-            </label>
+                       required>
+            </div>
 
-            <label>
-                <input type="checkbox" name="remember-me" role="switch">
-                Запомнить меня
-            </label>
+            <div class="remember-me">
+                <input type="checkbox" id="remember-me" name="remember-me">
+                <label for="remember-me">Запомнить меня</label>
+            </div>
 
-            <p class="text-danger" th:if="${badCredentials}">
-                <mark>Неверный логин или пароль.</mark>
-            </p>
-
-            <button type="submit">Войти</button>
+            <button type="submit" class="login-button">Войти</button>
         </form>
+
+        <footer class="login-footer">
+            © Реестр МТО
+        </footer>
     </article>
-</main>
-<!--<footer th:replace="fragments/footer"></footer>-->
+</div>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

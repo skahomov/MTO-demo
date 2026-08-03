@@ -8,11 +8,12 @@ import org.springframework.data.jpa.domain.support.AuditingEntityListener;
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener.class)
 public abstract class BaseEntity {
-    
+
     @Id
     private String id;
 
     public String getId() {
         return id;
     }
+
 }

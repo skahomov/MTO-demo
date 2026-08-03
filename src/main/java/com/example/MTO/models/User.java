@@ -1,11 +1,14 @@
 package com.example.MTO.models;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 import java.io.Serializable;
 
 @Entity
-@Table(schema = "public", name="nc_users_v2")
+@Table(schema = "public", name = "nc_users_v2")
 public class User implements Serializable {
 
     @Id
@@ -15,52 +18,34 @@ public class User implements Serializable {
     @Column(name = "display_name")
     private String username;
 
-    @Column
-    private String password;
-
-    @Column
+    @Column(unique = true, nullable = false)
     private String email;
 
-    @Enumerated(EnumType.STRING)
-    @Column
-    private Roles roles;
+    @Column(nullable = false)
+    private String password;
 
     public User() {
     }
 
-    public User(String id, String email, String password, Roles role) {
-        if (username == null) this.username = "null";
-        else this.username = username;
+    public User(String username, String email, String password) {
+        this.username = username;
         this.password = password;
         this.email = email;
-        this.roles = role;
+    }
+
+    public String getId() {
+        return id;
     }
 
     public String getUsername() {
         return username;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
     public String getEmail() {
         return email;
     }
 
-    public void setEmail(String email) {
-        this.email = email;
-    }
-
-    public Roles getRole() {
-        return roles;
+    public String getPassword() {
+        return password;
     }
 }

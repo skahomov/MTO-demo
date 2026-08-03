@@ -1,400 +1,200 @@
 <!DOCTYPE html>
 <html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>Детали оборудования</title>
-  <link rel="stylesheet" href="/css/app.css">
-  <style>
-    .back-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 1.5rem;
-        color: var(--pico-primary);
-        text-decoration: none;
-        padding: 0.5rem 1rem;
-        border-radius: var(--pico-border-radius);
-        background-color: var(--pico-card-sectioning-background-color);
-        transition: background-color 0.2s;
-    }
-
-    .back-link:hover {
-        background-color: var(--pico-muted-border-color);
-        text-decoration: none;
-    }
-
-    .inventory-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: flex-start;
-        margin-bottom: 2rem;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
-
-    .inventory-info {
-        background: var(--pico-card-background-color);
-        border-radius: var(--pico-border-radius);
-        padding: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        border: 1px solid var(--pico-muted-border-color);
-        margin-bottom: 2rem;
-    }
-
-    .info-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-        gap: 1.5rem;
-        margin-bottom: 2rem;
-    }
-
-    .info-group {
-        margin-bottom: 1.5rem;
-    }
-
-    .info-label {
-        font-weight: 600;
-        color: var(--pico-muted-color);
-        font-size: 0.875rem;
-        margin-bottom: 0.25rem;
-        text-transform: uppercase;
-    }
-
-    .info-value {
-        font-size: 1.125rem;
-        margin-bottom: 0.5rem;
-    }
-
-    .photos-grid {
-        display: grid;
-        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-        gap: 1rem;
-        margin-top: 1rem;
-    }
-
-    .photo-item {
-        border-radius: var(--pico-border-radius);
-        overflow: hidden;
-        border: 1px solid var(--pico-muted-border-color);
-        background: white;
-    }
-
-    .photo-item img {
-        width: 100%;
-        height: 120px;
-        object-fit: cover;
-        display: block;
-    }
-
-    .photo-title {
-        padding: 0.5rem;
-        font-size: 0.875rem;
-        text-align: center;
-        background: var(--pico-card-sectioning-background-color);
-    }
-
-    .history-section {
-        margin-top: 2rem;
-    }
-
-    .history-card {
-        background: var(--pico-card-background-color);
-        border-radius: var(--pico-border-radius);
-        padding: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        border: 1px solid var(--pico-muted-border-color);
-    }
-
-    .history-item {
-        border-left: 3px solid var(--pico-primary);
-        padding-left: 1rem;
-        margin-bottom: 1.5rem;
-        position: relative;
-    }
-
-    .history-item:last-child {
-        margin-bottom: 0;
-    }
-
-    .history-item::before {
-        content: '';
-        position: absolute;
-        left: -6px;
-        top: 0;
-        width: 10px;
-        height: 10px;
-        border-radius: 50%;
-        background: var(--pico-primary);
-    }
-
-    .history-change {
-        display: inline-block;
-        padding: 0.125rem 0.5rem;
-        border-radius: 1rem;
-        font-size: 0.75rem;
-        font-weight: 600;
-        margin-right: 0.5rem;
-    }
-
-    .change-room {
-        background-color: var(--color-green-100);
-        color: var(--color-green-700);
-    }
-
-    .change-status {
-        background-color: var(--color-blue-100);
-        color: var(--color-blue-700);
-    }
-
-    .empty-history {
-        text-align: center;
-        padding: 3rem 1rem;
-        color: var(--pico-muted-color);
-    }
-
-    .empty-history-icon {
-        font-size: 3rem;
-        margin-bottom: 1rem;
-        opacity: 0.3;
-    }
-
-    .status-badge {
-        display: inline-block;
-        padding: 0.25rem 0.75rem;
-        border-radius: 2rem;
-        font-size: 0.875rem;
-        font-weight: 500;
-        margin-left: 0.5rem;
-    }
-
-    .status-active {
-        background-color: var(--color-green-100);
-        color: var(--color-green-700);
-    }
-
-    .status-inactive {
-        background-color: var(--color-red-100);
-        color: var(--color-red-700);
-    }
-
-    .no-photos {
-        color: var(--pico-muted-color);
-        font-style: italic;
-        padding: 1rem 0;
-    }
-
-    .form-inline {
-        display: flex;
-        gap: 0.5rem;
-        align-items: center;
-    }
-
-    .form-inline select {
-        min-width: 160px;
-        padding: 0.375rem;
-        font-size: 0.875rem;
-    }
-
-    .action-buttons {
-        display: flex;
-        gap: 0.5rem;
-        margin-top: 1rem;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="_csrf" th:content="${_csrf.token}"/>
+    <meta name="_csrf_header" th:content="${_csrf.headerName}"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Детали оборудования</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
 <div class="container">
-  <a href="javascript:history.back()" class="back-link">
-    ← Назад
-  </a>
+    <div class="details-container">
+        <a href="/mto/inventory" id="backLink" class="back-link">← Назад к списку</a>
 
-  <div th:if="${inventory}">
-    <div class="inventory-info">
-      <h2>Основная информация</h2>
-      <div class="info-grid">
-        <div class="info-group">
-          <div class="info-label">Наименование</div>
-          <div class="info-value" th:text="${inventory.inventoryName}">Наименование</div>
+        <div th:if="${successMessage}" class="success" th:text="${successMessage}"></div>
+        <div th:if="${errorMessage}" class="error" th:text="${errorMessage}"></div>
 
-          <div class="info-label">Количество</div>
-          <div class="info-value" th:text="${inventory.quantity} + ' шт.'">0 шт.</div>
+        <main th:if="${inventory}">
 
-          <div class="info-label">Инвентарный номер</div>
-          <div class="info-value" th:text="${inventory.inventoryNumber}">INV-000</div>
-        </div>
+            <!-- Скрытый inventoryId — нужен FileUploader в app.js -->
+            <input type="hidden" id="inventoryId" th:value="${inventory.id}">
 
-        <div class="info-group">
-          <div class="info-label">Текущее помещение</div>
-          <div class="info-value" th:text="${inventory.displayRoomNum}">Аудитория</div>
-
-          <div class="info-label">Дата начала эксплуатации</div>
-          <div class="info-value" th:text="${inventory.startDate}">01-01-2024</div>
-
-          <div class="info-label">Дата списания</div>
-          <div class="info-value" th:text="${inventory.writeOffDate}">01-01-2024</div>
-
-        </div>
-      </div>
-
-      <div class="info-group">
-        <div class="info-label">Примечания</div>
-        <div th:if="${inventory.notes}" th:text="${inventory.notes}" style="padding: 0.75rem; background: var(--pico-card-sectioning-background-color); border-radius: var(--pico-border-radius);">
-          Примечания
-        </div>
-      </div>
-
-      <div th:if="${isAbleToChange == true}">
-        <div class="action-buttons">
-          <form th:action="@{/mto/inventory/{id}/room(id=${inventory.id})}"
-                method="POST"
-                class="form-inline">
-            <label for="roomSelect" class="sr-only">Изменить помещение</label>
-            <select id="roomSelect" name="newRoomNumber" onchange="this.form.submit()">
-              <option value="" disabled selected>Изменить помещение</option>
-              <option th:each="room : ${availableRooms}"
-                      th:value="${room.roomNum}"
-                      th:text="${room.roomNum}">
-              </option>
-            </select>
-          </form>
-
-          <form th:action="@{/mto/inventory/{id}/status(id=${inventory.id})}"
-                method="POST"
-                class="form-inline">
-            <label for="statusSelect" class="sr-only">Изменить статус</label>
-            <select id="statusSelect" name="newInventoryStatus" onchange="this.form.submit()">
-              <option value="" disabled selected>Изменить статус</option>
-              <option th:each="status : ${availableStatus}"
-                      th:value="${status}"
-                      th:text="${status}">
-              </option>
-            </select>
-          </form>
-        </div>
-      </div>
-    </div>
-
-    <div class="inventory-info">
-      <h2>Фотографии</h2>
-      <div th:if="${!#lists.isEmpty(inventory.photos)}" class="photos-grid">
-        <div class="photo-item" th:each="photo : ${inventory.photos}">
-          <img th:src="@{'http://localhost:8080/' + ${photo.path}}"
-               th:alt="${photo.title}">
-          <div class="photo-title" th:text="${photo.title} ?: 'Фото'">Название фото</div>
-        </div>
-      </div>
-      <div th:if="${#lists.isEmpty(inventory.photos)}" class="no-photos">
-        Нет фотографий
-      </div>
-    </div>
-
-    <div class="history-section">
-      <h2>История изменений</h2>
-
-      <!-- Для отладки: покажем количество записей -->
-      <div th:if="${historyLogs != null}" style="margin-bottom: 1rem; color: var(--pico-muted-color);">
-        Найдено записей: <strong th:text="${#lists.size(historyLogs)}">0</strong>
-      </div>
-
-      <div class="history-card">
-        <div th:if="${#lists.isEmpty(historyLogs)}" class="empty-history">
-          <div class="empty-history-icon">📝</div>
-          <p>Изменений ещё не было</p>
-        </div>
-
-        <div th:if="${!#lists.isEmpty(historyLogs)}">
-          <table style="width: 100%; border-collapse: collapse;">
-            <thead>
-            <tr style="background-color: var(--pico-card-sectioning-background-color);">
-              <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid var(--pico-border-color);">Дата изменения</th>
-              <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid var(--pico-border-color);">Номер аудитории</th>
-              <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid var(--pico-border-color);">Статус оборудования</th>
-              <th style="padding: 0.75rem; text-align: left; border-bottom: 2px solid var(--pico-border-color);">Примечания</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:each="log, iterStat : ${historyLogs}"
-                th:style="${iterStat.odd} ? 'background-color: var(--pico-card-sectioning-background-color);' : ''">
-              <td style="padding: 0.75rem; border-bottom: 1px solid var(--pico-border-color); vertical-align: top;">
-                <div th:text="${log.logDate} ?: 'Дата не указана'">Дата изменения</div>
-                <div style="font-size: 0.8rem; color: var(--pico-muted-color);">
-                  ID записи: <span th:text="${log.id}"></span>
+            <!-- 🔹 1) ОСНОВНАЯ ИНФОРМАЦИЯ -->
+            <section class="detail-block">
+                <h2 class="block-title">Основная информация</h2>
+                <div class="info-table">
+                    <div class="info-row">
+                        <div class="info-label">Наименование</div>
+                        <div class="info-value" th:text="${inventory.inventoryName}"></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Инвентарный номер</div>
+                        <div class="info-value" th:text="${inventory.inventoryNumber}"></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Количество</div>
+                        <div class="info-value" th:text="${inventory.quantity} + ' шт.'"></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Текущее помещение</div>
+                        <div class="info-value" th:text="${inventory.displayRoomNum}"></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Дата начала эксплуатации</div>
+                        <div class="info-value" th:text="${inventory.startDate}"></div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Дата списания</div>
+                        <div class="info-value" th:text="${inventory.writeOffDate}"></div>
+                    </div>
                 </div>
-              </td>
-              <td style="padding: 0.75rem; border-bottom: 1px solid var(--pico-border-color); vertical-align: top;">
-                            <span th:if="${log.room}"
-                                  th:text="${log.room}"
-                                  style="font-weight: 500;">
-                                Аудитория
-                            </span>
-                <span th:unless="${log.room}" class="text-muted">
-                                Не указан
-                            </span>
-              </td>
-              <td style="padding: 0.75rem; border-bottom: 1px solid var(--pico-border-color); vertical-align: top;">
-                            <span th:if="${log.inventoryStatus}"
-                                  th:class="'status-badge ' + (${log.inventoryStatus} == 'В эксплуатации' ? 'status-active' : 'status-inactive')"
-                                  th:text="${log.inventoryStatus}">
-                                Статус
-                            </span>
-                <span th:unless="${log.inventoryStatus}" class="text-muted">
-                                Не указан
-                            </span>
-              </td>
-              <td style="padding: 0.75rem; border-bottom: 1px solid var(--pico-border-color); vertical-align: top;">
-                <div th:if="${log.notes}"
-                     style="max-width: 300px; word-wrap: break-word;">
-                  <span th:text="${log.notes}">Примечания</span>
+            </section>
+
+            <!-- 🔹 2) УПРАВЛЕНИЕ И ПРИМЕЧАНИЯ -->
+            <section class="detail-block" th:if="${isAbleToChange}">
+                <h2 class="block-title">Управление и примечания</h2>
+                <form th:action="@{/mto/inventory/details/{id}/update(id=${inventory.id})}" method="post">
+                    <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="newNotes">Примечания</label>
+                            <textarea id="newNotes" name="newNotes" class="form-control" rows="3"
+                                      th:text="${inventory.notes}"
+                                      placeholder="Добавьте примечание..."></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="newRoomNumber">Помещение</label>
+                            <select id="newRoomNumber" name="newRoomNumber" class="form-control">
+                                <option th:each="roomNum : ${molRooms}"
+                                        th:value="${roomNum}"
+                                        th:text="${roomNum}"
+                                        th:selected="${roomNum == inventory.displayRoomNum}"></option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="newInventoryStatus">Статус</label>
+                            <select id="newInventoryStatus" name="newInventoryStatus" class="form-control">
+                                <option th:each="status : ${availableStatus}"
+                                        th:value="${status}"
+                                        th:text="${status}"
+                                        th:selected="${status == inventory.inventoryStatus}"></option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">💾 Сохранить изменения</button>
+                    </div>
+                </form>
+            </section>
+
+            <!-- 🔹 3) ФОТОГРАФИИ -->
+            <section class="detail-block">
+                <h2 class="block-title">Фотографии</h2>
+
+                <!-- Контролы загрузки — только для тех, у кого есть права -->
+                <div th:if="${isAbleToChange}">
+                    <div class="upload-controls">
+                        <button type="button" id="addFilesBtn" class="btn btn-secondary">➕ Добавить файлы</button>
+                        <input type="file" id="hiddenFileInput"
+                               accept="image/jpeg,image/png,image/gif,image/webp"
+                               multiple style="display: none;">
+                        <button type="button" id="submitUploadBtn" class="btn btn-primary" disabled>📤 Загрузить фото</button>
+                    </div>
+                    <div id="fileListContainer" class="file-list" style="display: none;">
+                        <ul id="fileListItems" class="file-list-items"></ul>
+                    </div>
+                    <div id="uploadStatus" class="upload-status">Выберите файлы</div>
                 </div>
-                <div th:unless="${log.notes}" class="text-muted">
-                  Без примечаний
+
+                <!-- Сетка фото -->
+                <div th:if="${!#lists.isEmpty(inventory.images)}" class="images-grid">
+                    <div class="image-card"
+                         th:each="image : ${inventory.images}"
+                         th:attr="data-src=@{/nocodb-file/{path}(path=${image.signedPath})},
+                                  data-title=${image.title},
+                                  data-size=${image.size},
+                                  data-width=${image.width},
+                                  data-height=${image.height}">
+                        <img th:src="@{/nocodb-file/{path}(path=${image.thumbnails?.small?.signedPath})}"
+                             th:alt="${image.title}">
+                        <div class="image-delete" th:if="${isAbleToChange}">
+                            <form th:action="@{/mto/inventory/details/{invId}/images/{imgId}(invId=${inventory.id}, imgId=${image.id})}"
+                                  method="post">
+                                <input type="hidden" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"/>
+                                <button type="submit" class="btn-icon" title="Удалить">🗑️</button>
+                            </form>
+                        </div>
+                    </div>
                 </div>
-              </td>
-            </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
+
+                <div th:if="${#lists.isEmpty(inventory.images)}" class="empty-state">
+                    Фотографии ещё не добавлены
+                </div>
+            </section>
+
+            <!-- 🔹 4) ИСТОРИЯ ИЗМЕНЕНИЙ -->
+            <section class="detail-block">
+                <h2 class="block-title">История изменений</h2>
+
+                <div th:if="${#lists.isEmpty(historyLogs)}" class="empty-state">
+                    Изменений ещё не было
+                </div>
+
+                <div th:if="${!#lists.isEmpty(historyLogs)}" class="table-wrapper">
+                    <table class="data-table">
+                        <thead>
+                        <tr>
+                            <th>Дата изменения</th>
+                            <th>Аудитория</th>
+                            <th>Статус оборудования</th>
+                            <th>Примечания</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="log : ${historyLogs}">
+                            <td th:text="${log.logDate}"></td>
+                            <td th:text="${log.room} ?: 'Не указан'"></td>
+                            <td>
+                                <span th:if="${log.inventoryStatus}"
+                                      th:class="'status-badge ' + (${log.inventoryStatus} == 'В эксплуатации' ? 'status-active' : 'status-inactive')"
+                                      th:text="${log.inventoryStatus}"></span>
+                                <span th:unless="${log.inventoryStatus}" class="text-muted">Не указан</span>
+                            </td>
+                            <td th:text="${log.notes} ?: 'Без примечаний'"></td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+
+        <div th:if="${inventory == null}" class="error">Оборудование не найдено</div>
+
+        <footer class="text-center text-muted mt">
+            <p>Сформировано: <span th:text="${currentDate}">дата</span></p>
+            <p>© Реестр МТО</p>
+        </footer>
     </div>
-  </div>
-
-  <div th:if="${inventory == null}" class="error">
-    <p>Оборудование не найдено</p>
-    <a href="/mto/inventory" class="back-link">← Вернуться к списку</a>
-  </div>
-
-  <footer class="text-center text-muted mt">
-    <p>Сформировано: <span th:text="${currentDate}">дата</span></p>
-    <p>© Реестр МТО</p>
-  </footer>
 </div>
 
-<script>
-  document.addEventListener('DOMContentLoaded', function() {
-      // Добавляем обработчики для форм
-      const roomForm = document.querySelector('form[action*="/room"]');
-      const statusForm = document.querySelector('form[action*="/status"]');
+<!-- МОДАЛЬНОЕ ОКНО ПРОСМОТРА ФОТО -->
+<div id="imageModal" class="modal-overlay">
+    <div class="modal-content">
+        <button class="modal-close" id="modalCloseBtn">&times;</button>
+        <div class="modal-image-container">
+            <img id="modalImage" src="" alt=""/>
+        </div>
+        <div class="modal-info">
+            <h3 id="modalTitle" style="margin:0 0 0.25rem;"></h3>
+            <p id="modalDetails"></p>
+        </div>
+    </div>
+</div>
 
-      if (roomForm) {
-          roomForm.addEventListener('submit', function(e) {
-              const select = this.querySelector('select');
-              if (!select.value) {
-                  e.preventDefault();
-                  alert('Выберите помещение');
-              }
-          });
-      }
-
-      if (statusForm) {
-          statusForm.addEventListener('submit', function(e) {
-              const select = this.querySelector('select');
-              if (!select.value) {
-                  e.preventDefault();
-                  alert('Выберите статус');
-              }
-          });
-      }
-  });
-</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

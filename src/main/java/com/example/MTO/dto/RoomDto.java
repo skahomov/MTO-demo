@@ -15,9 +15,11 @@ public class RoomDto {
     public Long getId() {
         return id;
     }
+
     public String getRoomNum() {
         return roomNum;
     }
+
     public String getKeyRoom() {
         return keyRoom;
     }

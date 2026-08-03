@@ -1,302 +1,213 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
-    <title>Опись</title>
-    <link rel="stylesheet" href="/css/app.css">
-    <style>
-        .inventory-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 1.5rem;
-            flex-wrap: wrap;
-            gap: 1rem;
-        }
-
-        .room-filter {
-            display: flex;
-            gap: 1rem;
-            align-items: center;
-            flex-wrap: wrap;
-        }
-
-        .inventory-card {
-            background: var(--pico-card-background-color);
-            border: 1px solid var(--pico-card-border-color);
-            border-radius: var(--pico-border-radius);
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-
-        .status-badge {
-            display: inline-block;
-            padding: 0.25rem 0.75rem;
-            border-radius: 2rem;
-            font-size: 0.875rem;
-            font-weight: 500;
-        }
-
-        .status-active {
-            background-color: var(--color-green-100);
-            color: var(--color-green-700);
-        }
-
-        .status-inactive {
-            background-color: var(--color-red-100);
-            color: var(--color-red-700);
-        }
-
-        .photo-thumbnail {
-            width: 60px;
-            height: 60px;
-            object-fit: cover;
-            border-radius: 4px;
-            border: 1px solid var(--pico-muted-border-color);
-        }
-
-        .details-link {
-            color: var(--pico-primary);
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 0.25rem;
-        }
-
-        .details-link:hover {
-            text-decoration: underline;
-        }
-
-        .form-inline {
-            display: flex;
-            gap: 0.5rem;
-            align-items: center;
-        }
-
-        .form-inline select {
-            min-width: 160px;
-            padding: 0.375rem;
-            font-size: 0.875rem;
-        }
-
-        .empty-state {
-            text-align: center;
-            padding: 3rem 1rem;
-            color: var(--pico-muted-color);
-        }
-
-        .empty-state-icon {
-            font-size: 3rem;
-            margin-bottom: 1rem;
-            opacity: 0.3;
-        }
-
-        .stats-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 1rem;
-            margin-bottom: 1.5rem;
-        }
-
-        .stat-card {
-            background: white;
-            border-radius: var(--pico-border-radius);
-            padding: 1.25rem;
-            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
-            border: 1px solid var(--pico-muted-border-color);
-            text-align: center;
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            color: var(--pico-primary);
-            line-height: 1;
-            margin-bottom: 0.25rem;
-        }
-
-        .stat-label {
-            color: var(--pico-muted-color);
-            font-size: 0.875rem;
-        }
-
-        /* Настройки столбцов таблицы */
-        .col-id { width: 5%; }
-        .col-name { width: 25%; }
-        .col-quantity { width: 7%; text-align: center; }
-        .col-inventory { width: 10%; }
-        .col-room { width: 12%; }
-        .col-status { width: 12%; }
-        .col-date { width: 10%; }
-        .col-photo { width: 10%; }
-        .col-details { width: 9%; }
-    </style>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Реестр МТО</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
-<div class="container">
-    <header class="mb">
-        <div class="inventory-header">
-            <hgroup>
-                <h1>📦 Реестр МТО</h1>
-                <p>Опись материально-технического оборудования в аудиториях</p>
-            </hgroup>
+<div class="page-wrapper">
 
-            <div class="room-filter">
-                <div class="form-inline">
-                    <label for="roomSelect" class="sr-only">Аудитория</label>
-                    <select id="roomSelect" onchange="if(this.value) window.location.href='/mto/inventory/room/' + this.value; else window.location.href='/mto/inventory'">
-                        <option value="">Все аудитории</option>
-                        <option th:each="room : ${availableRooms}"
-                                th:value="${room.roomNum}"
-                                th:text="${room.roomNum}">
-                        </option>
-                    </select>
-                </div>
-            </div>
+    <!-- HEADER -->
+    <header class="page-header">
+        <div class="page-title-group">
+            <h1>📦 Реестр МТО</h1>
+            <p>Опись материально-технического оборудования в аудиториях</p>
+        </div>
+        <div class="header-actions">
+            <button type="button" id="exportXlsxBtn" class="btn btn-primary">Экспорт в XLSX</button>
+            <form th:action="@{/mto/logout}" method="post" style="display: inline;">
+                <button type="submit" class="btn btn-danger">Выйти</button>
+            </form>
         </div>
     </header>
 
-    <div th:if="${successMessage}" class="success mb" th:text="${successMessage}"></div>
-    <div th:if="${errorMessage}" class="error mb" th:text="${errorMessage}"></div>
+    <!-- ALERTS -->
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-error" th:text="${errorMessage}"></div>
 
-    <div class="stats-grid">
-        <div class="stat-card">
-            <div class="stat-value" th:text="${totalItems}">0</div>
-            <div class="stat-label">Всего единиц</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" th:text="${activeItems}">0</div>
-            <div class="stat-label">В эксплуатации</div>
-        </div>
-        <div class="stat-card">
-            <div class="stat-value" th:text="${roomsCount}">0</div>
-            <div class="stat-label">Аудиторий</div>
-        </div>
-    </div>
+    <!-- STATS -->
+    <!--
+        Когда выбрана конкретная аудитория (currentRoom != null):
+          - карточка "Аудиторий" скрывается (смотреть на одну аудиторию и считать её бессмысленно)
+          - остаётся только "Всего единиц" и "В эксплуатации"
+    -->
+    <section class="stats-grid" aria-label="Статистика"
+             th:style="${currentRoom != null} ? 'grid-template-columns: repeat(2, 1fr);' : ''">
+        <article class="stat-card">
+            <span class="stat-value" th:text="${totalItems}">0</span>
+            <span class="stat-label">Всего единиц</span>
+        </article>
+        <article class="stat-card">
+            <span class="stat-value" th:text="${activeItems}">0</span>
+            <span class="stat-label">В эксплуатации</span>
+        </article>
+        <article class="stat-card" th:if="${currentRoom == null}">
+            <span class="stat-value" th:text="${roomsCount}">0</span>
+            <span class="stat-label">Аудиторий</span>
+        </article>
+    </section>
 
-    <div class="inventory-card">
-        <table>
-            <thead>
-            <tr>
-                <th class="col-inventoryNum">Инв-ый номер</th>
-                <th class="col-name">Наименование</th>
-                <th class="col-quantity">Кол-во (шт.)</th>
-                <div th:if="${isAbleToChange == false}">
-                    <th class="col-mol">МОЛ</th>
+    <!-- FILTERS -->
+    <section class="filters-section" aria-label="Фильтры">
+        <form class="filters-row"
+              th:action="${currentRoom != null}
+                      ? @{/mto/inventory/room/{room}(room=${currentRoom})}
+                      : @{/mto/inventory}"
+              method="get">
+
+            <!-- Поиск -->
+            <div class="filter-group filter-group-search">
+                <label for="searchInput" class="sr-only">Поиск</label>
+                <input type="search"
+                       id="searchInput"
+                       name="search"
+                       th:value="${search}"
+                       class="form-control search-input"
+                       placeholder="Введите наименование оборудования, инв. номер или примечания">
+            </div>
+
+            <!-- Статус -->
+            <div class="filter-group">
+                <label for="statusSelect">Статус</label>
+                <select id="statusSelect" name="inventoryStatus" class="form-control">
+                    <option value="">Все</option>
+                    <option th:each="status : ${availableStatus}"
+                            th:value="${status}"
+                            th:text="${status}"
+                            th:selected="${inventoryStatus != null && inventoryStatus.equals(status)}">
+                    </option>
+                </select>
+            </div>
+
+            <!-- Аудитории: один select с двумя optgroup -->
+            <div class="filter-group">
+                <label for="roomSelect">
+                    Аудитория<th:block th:if="${currentRoom != null}">: <strong th:text="${currentRoom}"></strong></th:block>
+                </label>
+                <select id="roomSelect" class="form-control">
+                    <option value="">Все аудитории</option>
+                    <optgroup th:if="${!#lists.isEmpty(molRooms)}" label="Мои аудитории">
+                        <option th:each="room : ${molRooms}"
+                                th:value="${room}"
+                                th:text="${room}"
+                                th:selected="${currentRoom != null && currentRoom == room}">
+                        </option>
+                    </optgroup>
+                    <optgroup th:if="${!#lists.isEmpty(othersRooms)}" label="Другие аудитории">
+                        <option th:each="room : ${othersRooms}"
+                                th:value="${room}"
+                                th:text="${room}"
+                                th:selected="${currentRoom != null && currentRoom == room}">
+                        </option>
+                    </optgroup>
+                </select>
+            </div>
+
+            <!-- Дата ввода -->
+            <div class="filter-group">
+                <label>📅 Дата ввода в эксплуатацию</label>
+                <div class="date-inputs">
+                    <input type="date" name="startDateFrom" th:value="${startDateFrom}" class="form-control" title="С даты">
+                    <span class="date-separator">—</span>
+                    <input type="date" name="startDateTo" th:value="${startDateTo}" class="form-control" title="По дату">
                 </div>
-                <th class="col-room">Номер аудитории</th>
-                <th class="col-status">Статус оборудования</th>
-                <th class="col-date">Дата начала эксплуатации</th>
-                <th class="col-date">Дата списания</th>
-                <th class="col-photo">Фото</th>
-                <th class="col-details">Детали</th>
-            </tr>
-            </thead>
-            <tbody>
-            <tr th:if="${#lists.isEmpty(inventoryList)}">
-                <td colspan="9">
-                    <div class="empty-state">
+            </div>
+
+            <!-- Дата списания -->
+            <div class="filter-group">
+                <label>📅 Дата списания</label>
+                <div class="date-inputs">
+                    <input type="date" name="writeOffDateFrom" th:value="${writeOffDateFrom}" class="form-control" title="С даты">
+                    <span class="date-separator">—</span>
+                    <input type="date" name="writeOffDateTo" th:value="${writeOffDateTo}" class="form-control" title="По дату">
+                </div>
+            </div>
+
+            <div class="filters-actions">
+                <button type="submit" class="btn btn-primary">Искать</button>
+                <button type="button" id="resetButton" class="btn btn-secondary">Сбросить</button>
+            </div>
+        </form>
+    </section>
+
+    <!-- TABLE -->
+    <section class="table-container" aria-label="Список оборудования">
+        <div class="table-wrapper">
+            <table id="inventoryTable" class="data-table">
+                <thead>
+                <tr>
+                    <th class="col-inventory-num">Инв-ый номер</th>
+                    <th class="col-name">Наименование</th>
+                    <th class="col-quantity">Кол-во</th>
+                    <th th:if="${isAbleToChange == false}" class="col-mol">МОЛ</th>
+                    <th class="col-room">Аудитория</th>
+                    <th class="col-status">Статус</th>
+                    <th class="col-date">Дата ввода</th>
+                    <th class="col-date">Дата списания</th>
+                    <th class="col-image">Фото</th>
+                    <th class="col-actions">Детали</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:if="${#lists.isEmpty(inventoryList)}">
+                    <td th:colspan="${isAbleToChange == false} ? 10 : 9" class="empty-state">
                         <div class="empty-state-icon">📭</div>
                         <p>Нет данных для отображения</p>
-                    </div>
-                </td>
-            </tr>
-
-            <tr th:each="item : ${inventoryList}">
-                <td class="col-inventoryNum" th:text="${item.inventoryNumber}">INV-000</td>
-                <td class="col-name">
-                    <strong th:text="${item.inventoryName}">Наименование</strong>
-                    <div th:if="${item.notes}" class="text-muted">
-                        <small th:text="${item.notes}">Примечания</small>
-                    </div>
-                </td>
-                <td class="col-quantity" th:text="${item.quantity}">0</td>
-
-                <div th:if="${isAbleToChange == true}">
-                    <td class="col-room">
-                        <form th:action="@{/mto/inventory/{id}/room(id=${item.id})}"
-                              method="POST"
-                              class="form-inline">
-                            <select name="newRoomNumber"
-                                    onchange="this.form.submit()">
-                                <option th:each="room : ${availableRooms}"
-                                        th:value="${room.roomNum}"
-                                        th:text="${room.roomNum}"
-                                        th:selected="${room.roomNum == item.displayRoomNum}">
-                                </option>
-                            </select>
-                        </form>
                     </td>
+                </tr>
+                <tr th:each="item : ${inventoryList}"
+                    data-export-row="true"
+                    th:attr="data-export-name=${item.inventoryName},
+                             data-export-quantity=${item.quantity},
+                             data-export-inventory-number=${item.inventoryNumber},
+                             data-export-mol=${item.molNum},
+                             data-export-room-number=${item.displayRoomNum},
+                             data-export-status=${item.inventoryStatus},
+                             data-export-start-date=${item.startDate},
+                             data-export-write-off-date=${item.writeOffDate},
+                             data-export-notes=${item.notes}">
+                    <td class="col-inventory-num" th:text="${item.inventoryNumber}"></td>
+                    <td class="col-name">
+                        <strong th:text="${item.inventoryName}"></strong>
+                        <div th:if="${item.notes}" class="text-muted" style="font-size: 12px;" th:text="${item.notes}"></div>
+                    </td>
+                    <td class="col-quantity" th:text="${item.quantity}"></td>
+                    <td th:if="${isAbleToChange == false}" class="col-mol" th:text="${item.molNum}"></td>
+                    <td class="col-room" th:text="${item.displayRoomNum}"></td>
                     <td class="col-status">
-                        <form th:action="@{/mto/inventory/{id}/status(id=${item.id})}"
-                              method="POST"
-                              class="form-inline">
-                            <select name="newInventoryStatus"
-                                    onchange="this.form.submit()">
-                                <option th:each="status : ${availableStatus}"
-                                        th:value="${status}"
-                                        th:text="${status}"
-                                        th:selected="${status == item.inventoryStatus}">
-                                </option>
-                            </select>
-                        </form>
+                        <span class="status-badge"
+                              th:classappend="${item.inventoryStatus == 'В эксплуатации'} ? 'status-active' : 'status-inactive'"
+                              th:text="${item.inventoryStatus}">
+                        </span>
                     </td>
-                </div>
-                <div th:if="${isAbleToChange == false}">
-                    <td class="col-mol" th:text="${item.molNum}">0</td>
-                    <td class="col-room" th:text="${item.displayRoomNum}">0</td>
-                    <td class="col-status" th:text="${item.inventoryStatus}">0</td>
-                </div>
+                    <td class="col-date" th:text="${item.startDate}"></td>
+                    <td class="col-date" th:text="${item.writeOffDate}"></td>
+                    <td class="col-image">
+                        <img th:if="${!#lists.isEmpty(item.images) and item.images[0].thumbnails?.tiny?.signedPath != null}"
+                             th:src="@{/nocodb-file/{path}(path=${item.images[0].thumbnails.tiny.signedPath})}"
+                             class="image-thumb"
+                             th:alt="${item.images[0].title}"
+                             loading="lazy">
+                        <span th:unless="${!#lists.isEmpty(item.images)}" class="text-muted">—</span>
+                    </td>
+                    <td class="col-actions">
+                        <a th:href="@{/mto/inventory/details/{id}(id=${item.id})}" class="details-link">Подробнее</a>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
 
-                <td class="col-date" th:text="${item.startDate}">01-01-2026</td>
-                <td class="col-date" th:text="${item.writeOffDate}">01-01-2026</td>
-
-                <td class="col-photo">
-                    <div style="display: flex; gap: 0.25rem; flex-wrap: wrap;">
-                        <img th:each="photo : ${item.photos}"
-                             th:src="@{'http://localhost:8080/' + ${photo.path}}"
-                             th:alt="${photo.title}"
-                             class="photo-thumbnail"
-                             th:if="${photo.path}">
-                        <span th:if="${#lists.isEmpty(item.photos)}" class="text-muted">—</span>
-                    </div>
-                </td>
-
-                <td class="col-details">
-                    <a th:href="@{/mto/inventory/details/{id}(id=${item.id})}"
-                       class="details-link">
-                        👁 Подробнее
-                    </a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-
-    <footer class="text-center text-muted mt">
-        <p>Сформировано: <span th:text="${currentDate}">дата</span></p>
-        <p>© Реестр МТО</p>
+    <!-- FOOTER -->
+    <footer class="page-footer">
+        <p>Сформировано: <span th:text="${currentDate}"></span> | © Реестр МТО</p>
     </footer>
 </div>
 
-<script>
-    document.addEventListener('DOMContentLoaded', function() {
-        const path = window.location.pathname;
-        const roomSelect = document.getElementById('roomSelect');
-
-        if (roomSelect) {
-            // Проверяем, если мы на странице с фильтрацией по аудитории
-            const pathParts = path.split('/');
-            const roomIndex = pathParts.indexOf('room');
-
-            if (roomIndex !== -1 && roomIndex + 1 < pathParts.length) {
-                const roomNumber = pathParts[roomIndex + 1];
-                if (roomNumber && roomNumber !== 'inventory') {
-                    roomSelect.value = roomNumber;
-                }
-            }
-        }
-    });
-</script>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>
